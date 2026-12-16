@@ -148,3 +148,18 @@ python3 -I scripts/build-data.py --sheet <sheet.xlsx> --api <api-dir> --geom <ge
 7. รายชื่อร้านยาคุณภาพไม่ระบุวันเริ่มหรือหมดอายุการรับรอง
 8. เครือร้านนับเฉพาะชื่อที่ชีตยืนยัน; ไม่มีโลโก้เครือในรอบนี้
 9. สิทธิ์การใช้ข้อมูลของแต่ละแหล่งเพื่อการเผยแพร่หรือเชิงพาณิชย์ยังไม่ได้ตรวจ (ชีตระบุให้ตรวจก่อนเผยแพร่)
+
+## 12. How the area has changed (0.5.15, 2026-12-17)
+
+The country and province overviews and district panel read CityMETER Administrative Area's shared trend files at
+`../administrativearea/data/trend/`. The files are fetched on demand from the same site. Each chart has its own unit,
+range choices, table, and source and retrieval date.
+
+- **Registered population:** monthly figures from `population-pack/<province>.json` (`TH.json` for Thailand) for
+  the geography being viewed. In a district panel the population chart uses the district's own figures.
+- **Annual context:** births and deaths, registered moves, people employed, and electricity sold to homes and
+  businesses. The district panel uses its province's series for these measures and labels it
+  “ข้อมูลระดับจังหวัด · <ชื่อ>”. These provincial figures describe the area, not a pharmacy's customers, sales or licence count.
+- **Definitions:** moves count notifications recorded in house registers. A move can be between provinces, so the country
+  view has no moves chart. Employment is a Labour Force Survey estimate averaged over four quarters where all four are available.
+- Missing values do not count as zero. A view with no data for the selected area offers no chart for that area.
