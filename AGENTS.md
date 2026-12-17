@@ -69,4 +69,4 @@ Set 2026-10-23 (release 0.1.0; 0.1.1 after the live walk the same day), carried 
 - Kept as it was: the camera, the 3D first paint and the map layers. The first camera of this demo is the owner's call when the map modules move onto the shell.
 - Release 0.5.15 (2026-12-17) adds “พื้นที่นี้เปลี่ยนไปอย่างไร” to the country, province and district panels. Read shared files beside this demo through `js/context-trends.js` and keep district population distinct from provincial context (DATA_METHOD.md §12).
 
-- Since release 0.5.16 (2026-12-17, tag `20261217-r2`), `js/context-trends.js` matches the other seven demos byte for byte and takes optional views; this demo keeps its existing switch and charts.
+- Since release 0.5.16 (2026-12-17, tag `20261217-r3`), `js/context-trends.js` matches the other seven demos byte for byte and takes optional views; this demo keeps its existing switch and charts.
