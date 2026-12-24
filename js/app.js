@@ -53,6 +53,7 @@ import {buildOverview, buildAreaProfile, buildDistrictProfile, buildStoreDetail,
 import {renderOverview, renderArea, renderDistrict, renderBuilding, renderStore, renderFilterChips, esc, num, dens} from './panel.js';
 import {setBrandLogos} from './brand-logos.js';
 import {joinRows, containsPoint} from './building-join.js';
+import {installSiteCampus} from './shell/venue-campus.js';
 import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE} from './map-style.js';
 import {installMassing, outerRings} from './massing.js';
 import {presetFor, applyPreset, fitPitched, framePoint} from './camera.js';
@@ -157,7 +158,7 @@ function applyTheme() {
 }
 
 function disposeSpatial() {
-  for (const k of ['massing', 'pins']) { try { state[k]?.dispose(); } catch (e) { console.warn('dispose', k, e); } state[k] = null; }
+  for (const k of ['campus', 'massing', 'pins']) { try { state[k]?.dispose(); } catch (e) { console.warn('dispose', k, e); } state[k] = null; }
   state.areaLayers = null; state.provinceLayers = null; state.join = null; refreshJoin.key = '';
 }
 
@@ -580,11 +581,11 @@ function highlightIds() {
 
 function applyJoin() {
   refreshJoin();
-  const n = state.massing?.setHighlight(highlightIds()) || 0;
-  state.blueBuildings = n > 0;
+  const n = state.massing?.setHighlight(highlightIds()) || 0, site = (state.campus?.features() || []).length > 0;
+  state.blueBuildings = n > 0 || site;
   document.querySelector('.map-panel')?.classList.toggle('has-open-building', state.blueBuildings);
   const label = $('legend-building-label');
-  if (label) label.textContent = currentBuilding() ? 'อาคารที่เปิดอยู่' : 'อาคารที่จุดของร้านตก';
+  if (label) label.textContent = site ? 'อาคารของศูนย์ที่ร้านอยู่' : currentBuilding() ? 'อาคารที่เปิดอยู่' : 'อาคารที่จุดของร้านตก';
   if (state.panel.mode === 'store' && panelSpatialSig() !== state.renderedSig) renderPanel();
 }
 
@@ -978,9 +979,15 @@ function updateSpatialLayers() {
   renderLegend();
   const anchorRecords = (state.selectedArea ? [areaById(state.selectedArea)] : state.selectedDistrict ? [districtById(state.selectedDistrict)] : state.focusIds.map(areaById)).filter(Boolean);
   const anchors = anchorRecords.length ? anchorRecords.map(r => r.label).filter(Array.isArray) : [state.map.getCenter().toArray()];
-  state.massing?.update({regions: massingRegions(), hosts: [], anchors: anchors.length ? anchors : [state.map.getCenter().toArray()], enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat})?.catch(e => console.warn('Massing', e));
+  state.campus?.update({places: campusPlaces()});
+  state.massing?.update({regions: massingRegions(), hosts: (state.campus?.rings() || []).map(ring => ({ring, joined: true})), anchors: anchors.length ? anchors : [state.map.getCenter().toArray()], enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat})?.catch(e => console.warn('Massing', e));
   applyJoin();
   state.pins?.layout();
+}
+/** The open pharmacy, or the pharmacies of the open building: what js/shell/venue-campus.js looks for a mall site at. */
+function campusPlaces() {
+  const rows = currentBuilding()?.rows || (state.panel.mode === 'store' ? [rowById(state.panel.id)] : []);
+  return rows.filter(hasPoint).slice(0, 60).map(r => ({id: String(r.id), label: '', lon: r.longitude, lat: r.latitude, province: r.province || '', rowIds: [String(r.id)]}));
 }
 
 /** Below subdistrict zoom: the แขวง/ตำบล of the selected จังหวัด under a point ('' outside it or without a filter). */
@@ -1068,6 +1075,9 @@ function installSpatialLayers() {
     tileUrl: t => (state.tileTemplate ? state.tileTemplate.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y) : ''),
     onResult: result => { $('map-status').dataset.massing = `${result.features || 0}`; applyJoin(); },
   });
+  // The whole campus of the mall the open pharmacy stands in: every building of its checked site (js/shell/venue-campus.js).
+  state.campus = installSiteCampus(map, {fetchJSON, beforeId: MASSING_BEFORE, colors: () => ({fill: cssVar('--map-active-layer')}),
+    onChange: () => updateSpatialLayers(), onError: e => console.warn('Venue sites unavailable', e?.message || e)});
   state.pins = installPharmacyPins(map, $('map'), {
     reservedBottom: bottomSpace,
     onSelect: r => selectStore(r.id, {fly: false, showPopup: true, fromPin: true}),
