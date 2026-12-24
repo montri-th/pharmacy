@@ -120,7 +120,8 @@ export function shapeTile(tile, layer, {regions = [], hosts = [], radiusM, offse
   const box = {minX: 0, minY: 0, maxX: extent, maxY: extent};
   const toTile = ring => ring.map(([lon, lat]) => lonLatToTileUnits(lon, lat, tile, extent));
   const toLonLat = ring => ring.map(([px, py]) => tileToLonLat(px, py, tile, extent));
-  const regionRings = regions.map(toTile), hostRings = hosts.map(toTile);
+  // A host is a ring, or {ring, joined: true}: drawn by the app, and still a building the points are joined to.
+  const regionRings = regions.map(toTile), hostRings = hosts.map(h => toTile(Array.isArray(h) ? h : h.ring)), hostJoined = hosts.map(h => !Array.isArray(h) && Boolean(h.joined));
   const features = [], footprints = [], hiddenIds = new Set();
   let kept = 0, dropped = 0, ordinal = 0;
   for (let fi = 0; fi < layer.features.length; fi++) {
@@ -143,7 +144,12 @@ export function shapeTile(tile, layer, {regions = [], hosts = [], radiusM, offse
       if (!outer) return;
       const inFocus = regionRings.some(region => ringsIntersect(outer, region));
       if (!inFocus) return;
-      if (hostRings.some(host => ringsIntersect(outer, host))) { if (f.id != null) hiddenIds.add(f.id); dropped++; return; }
+      const over = hostRings.flatMap((host, i) => (ringsIntersect(outer, host) ? [i] : []));
+      if (over.length) {
+        if (over.every(i => hostJoined[i])) footprints.push({id, osmId: f.id ?? null, outer: toLonLat(outer), holes: poly.holes.map(h => clipRingToBox(h, box)).filter(Boolean).map(toLonLat), height, base});
+        if (f.id != null) hiddenIds.add(f.id);
+        dropped++; return;
+      }
       // Outer rings are clockwise and holes counter-clockwise (MVT, y-down), so the
       // same normal sign pushes outers outward and holes inward: the model encloses.
       const holes = poly.holes.map(h => clipRingToBox(h, box)).filter(Boolean);
@@ -300,7 +306,7 @@ export function installMassing(map, {sourceId = 'openmaptiles', beforeId, colors
     const camera = center || (typeof map.getCenter === 'function' ? map.getCenter().toArray() : null);
     const {tiles, truncated} = tilesForRegions(regions, TILE_ZOOM, MAX_TILES, camera);
     const ready = typeof tileUrl === 'function' && tiles.length > 0 && tiles.every(t => Boolean(tileUrl(t)));
-    const ringKey = rings => `${rings.length}:${rings.map(r => r.length + ':' + r[0]?.join(',')).join('|')}`;
+    const ringKey = rings => `${rings.length}:${rings.map(h => (Array.isArray(h) ? h : h.ring)).map(r => r.length + ':' + r[0]?.join(',')).join('|')}`;
     const key = `${enabled}|${ready}|${bucket}|${city}|${ringKey(regions)}|${ringKey(hosts)}|${tiles.map(t => `${t.x}/${t.y}`).join(',')}`;
     if (key === lastKey) return {features: 0, tiles: 0, cached: true};
     lastKey = key; lastBucket = bucket; lastTruncated = truncated;

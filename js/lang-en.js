@@ -120,6 +120,7 @@ export default {
     'อาคารบริบท': 'Context buildings',
     'อาคารที่เปิดดูอยู่ หรืออาคารที่จุดของร้านที่เลือกตกอยู่ (ขอบอาคาร OpenStreetMap) — ไม่ได้ยืนยันว่าร้านตั้งอยู่ในอาคาร': "The building open now, or the building the selected pharmacy's point falls in (OpenStreetMap outline) — this does not confirm the pharmacy is inside the building",
     'อาคารที่เปิดอยู่': 'Open building',
+    'อาคารของศูนย์ที่ร้านอยู่': 'Buildings of the mall it stands in',
     'อาคารที่จุดของร้านตก': "Building the pharmacy's point falls in",
     'ประเภทร้าน (สีและรูปทรง)': 'Pharmacy types (colour and shape)',
     'แขวง/ตำบลบนแผนที่': 'Subdistricts on the map',
