@@ -40,6 +40,10 @@ export function buildProvinceModel(rows, geojson, {unit = 'ร้าน'} = {}) 
   return {provinces, classes, zeroCount: provinces.filter(p => p.state === 'measured_zero').length};
 }
 
+const COLLATOR = new Intl.Collator('th');
+/** The provinces of a model that hold rows, most first: the panel's list. */
+export const provinceRanking = model => (model?.provinces || []).filter(p => p.count > 0).sort((a, b) => b.count - a.count || COLLATOR.compare(a.name, b.name));
+
 export function installProvinceLayers(map, geojson) {
   const beforeId = firstLineLayerId(map);
   map.addSource(SOURCE, {type: 'geojson', data: geojson, promoteId: 'id'});

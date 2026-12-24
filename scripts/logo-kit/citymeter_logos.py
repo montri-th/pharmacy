@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """citymeter-logos — one logo pool and one resolver for every CityMETER demo.
 
-Why (owner 2026-11-24, VERBATIM: “ทำไมหลายร้านในศูนย์การค้าเราควรจะมี logo แล้ว แต่เวบเดโมไม่แสดงโลโก้ แก้ให้ครบทุก venue
-และตรวจใน dataset อื่นๆด้วยในเคสนี้หาวิธีแก้ที่แก้ได้ทุกที่เหมือนกัน”): every demo kept its own logo folder and looked a
+Why (at the owner's request of 2026-11-24): every demo kept its own logo folder and looked a
 logo up only by its own dataset id. A brand checked in one demo (Starbucks, After You, Mister Donut in Restaurants;
 Watsons and Boots in Beauty) stayed invisible to the others, and a shop the centre's directory lists by name never got the
 logo of its brand. This kit is the one place that answers “which verified file is this brand's logo”, the same way in

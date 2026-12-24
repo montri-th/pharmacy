@@ -18,7 +18,7 @@ const km2 = sqm => (Number.isFinite(sqm) && sqm > 0 ? sqm / 1e6 : null);
 export function buildAreaIndex(json) {
   const byId = new Map(), districtById = new Map(), provinceById = new Map();
   for (const p of json?.provinces || []) {
-    provinceById.set(p.id, {id: p.id, code: p.id, dopa: p.code, uuid: p.uuid, name: p.name, nameEn: p.nameEn, km2: km2(p.areaSqm),
+    provinceById.set(p.id, {id: p.id, code: p.id, dopa: p.code, name: p.name, nameEn: p.nameEn, km2: km2(p.areaSqm),
       label: p.label || null, bbox: p.bbox || null, districtCount: p.districts, areaCount: p.subdistricts});
   }
   const d = json?.districts || {id: []};

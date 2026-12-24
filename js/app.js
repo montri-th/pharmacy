@@ -47,7 +47,7 @@ import {renderInsightChart} from './charts.js';
 import {loadMapLibrary} from './vendors.js';
 import {installPharmacyPins} from './pins.js';
 import {installAreaLayers, installAreaLabels, buildAreaModel, AREA_MIN_ZOOM, PROVINCE_VIEW_MIN_ZOOM} from './map-layers.js';
-import {installProvinceLayers, buildProvinceModel, PROVINCE_FILL_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM} from './provinces.js';
+import {installProvinceLayers, buildProvinceModel, provinceRanking, PROVINCE_FILL_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM} from './provinces.js';
 import {createFrameStore, provinceLocator} from './frames.js';
 import {buildOverview, buildAreaProfile, buildDistrictProfile, buildStoreDetail, buildBuildingProfile, listOrder} from './profile-model.js';
 import {renderOverview, renderArea, renderDistrict, renderBuilding, renderStore, renderFilterChips, esc, num, dens} from './panel.js';
@@ -179,6 +179,8 @@ function update({fit = false} = {}) {
     state.areaModel = buildAreaModel(state.scopeRows, state.index, {province: f.province});
     update.modelScope = state.scopeRows; update.modelProvince = f.province;
   }
+  // The panel's province list and the legend read the model of the filters just chosen, not of the last map update.
+  state.provinceModel = provinceModelNow();
 
   // Keep the panel honest: drop a store or building that left the filtered scope.
   const fallback = () => (area ? {mode: 'area', id: area.id} : district ? {mode: 'district', id: district.id} : overviewPanel());
@@ -325,12 +327,12 @@ function provinceScopeRows() {
   if (key !== provinceScopeRows.key) { provinceScopeRows.key = key; provinceScopeRows.rows = filterRows(state.data.rows, f); }
   return provinceScopeRows.rows;
 }
-function provinceSummaries() {
-  try {
-    const list = state.provinceModel?.provinces || (state.provincesGeo?.features?.length ? buildProvinceModel(provinceScopeRows(), state.provincesGeo, {unit: unit().one}).provinces : []);
-    return list.filter(p => p.count > 0).sort((a, b) => b.count - a.count || COLLATOR.compare(a.name, b.name));
-  } catch { return []; }
+/** The province frames under the filters as they stand now (null without the outlines); `update` calls it before the panel is drawn. */
+function provinceModelNow() {
+  try { return state.provincesGeo?.features?.length ? buildProvinceModel(provinceScopeRows(), state.provincesGeo, {unit: unit().one}) : null; } catch { return null; }
 }
+/** The panel's province list. */
+const provinceSummaries = () => provinceRanking(state.provinceModel || provinceModelNow());
 
 function contextName(at) {
   if (at === 'TH') return LANG === 'en' ? 'Thailand' : 'ประเทศไทย';

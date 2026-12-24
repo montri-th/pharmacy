@@ -42,6 +42,17 @@ export function link(url, label, cls = 'source-link') {
   return u ? `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label);
 }
 
+/**
+ * A source link — or, where the page's own address carries a telephone number, an e-mail address, a LINE account or a
+ * personal account, the site's name and why no link is shown (scripts/contact_rule.py, scripts/publication_filter.py).
+ */
+export function sourceLink(row, field, label, cls) {
+  const site = row?.[`${field}Site`];
+  if (row?.[field]) return link(row[field], label, cls);
+  if (!site) return '';
+  return `<span class="source-withheld"><span class="source-site" translate="no">${esc(site)}</span> <span class="hint">ชื่อเว็บไซต์ของแหล่งที่ทะเบียนอ้าง</span><br><span class="hint">ไม่แสดงลิงก์ เพราะที่อยู่ของหน้านั้นมีข้อมูลติดต่อ</span></span>`;
+}
+
 export function thaiDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}/.test(iso || '')) return iso || '';
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
@@ -356,7 +367,7 @@ export function renderStore(d, ctx = {}) {
   const building = bd ? `<dt>อาคาร</dt><dd>${bd.others ? `<button type="button" class="link-button" data-action="select-building" data-id="${esc(bd.key)}">จุดของร้านตกในอาคารเดียวกับอีก ${num(bd.others)} ${esc(unit.one)}</button>` : 'จุดของร้านตกในอาคารบนแผนที่ · ไม่มีร้านอื่นในอาคารนี้ตามตัวกรอง'}<br><span class="hint">ขอบอาคาร OpenStreetMap · ไม่ได้ยืนยันว่าตั้งอยู่ในอาคาร</span></dd>` : '';
   const status = r.status === 'source_temporary_closed' ? '<br><span class="hint">หน้าสาขาของเครือระบุว่าปิดชั่วคราว (ตรวจ 22 ต.ค. 2569)</span>'
     : r.status === 'source_future_opening_review' ? '<br><span class="hint">หน้าสาขาของเครือระบุว่าเป็นสาขาที่กำลังจะเปิด</span>' : '';
-  const sourceLine = `${esc(SOURCE_TYPE_TH[r.sourceType] || 'แหล่งข้อมูล')}${r.url ? ` · ${link(r.url, 'เปิดหน้าแหล่ง')}` : ''}${r.sources > 1 ? ` · พบใน ${num(r.sources)} แหล่ง` : ''}`;
+  const sourceLine = `${esc(SOURCE_TYPE_TH[r.sourceType] || 'แหล่งข้อมูล')}${r.url ? ` · ${link(r.url, 'เปิดหน้าแหล่ง')}` : ''}${r.sources > 1 ? ` · พบใน ${num(r.sources)} แหล่ง` : ''}${r.url ? '' : sourceLink(r, 'url')}`;
   return `<section class="detail-head store">
       <button type="button" class="btn quiet back" data-action="back">กลับ</button>
       <p class="eyebrow eyebrow-cue">${cueMarkup(r.series)}${esc(d.group?.th || '')}</p>

@@ -1,3 +1,16 @@
+# Verification record — Pharmacy 0.5.21 (2026-12-25)
+
+Contact data, service addresses and area ids of CityMETER out of the published files, quotations out of the documents, and the panel's province list follows the filter. No pharmacy, point, outline, logo or count changes.
+
+- `python3 -I scripts/publication_filter.py`: the source pages of 5 pharmacies of 3 chains and the source links of 4 chain logos are LINE pages: they keep their place and name the site. The table of links keeps its 369 positions. A second run changes nothing (`--check`).
+- Area ids: 7,514 receipts are named by official codes; 7,436 subdistrict, 928 district and 77 province frames carry no id of CityMETER; `metadata.receiptsSha256` is computed again with the same recipe in the 80 files that name it (`tests/data.test.js`). Coordinates, names, codes and areas are the same field by field.
+- Province list: after a change to health and beauty drugstores the list reads Bangkok 201 at once; 0.5.20 kept the 3,232 of the view before until the next redraw. `tests/provinces.test.js` changes the filter and reads the list.
+- `npm test` — **155/155 passed** (Node 22). `tests/publication-contact.test.js` fails on the files of 0.5.20.
+- Family checker (hub `scripts/check-new-demo.mjs`): the same two checks as before this release stay open.
+- Browser (local, Chromium, pinned MapLibre 5.6.2, no basemap tiles in this environment): pharmacy card with a withheld link in Thai at 1440 px and in English at 393 px, province list at 1440 px, light and dark: no page error, no sideways scroll, no missing translation.
+- Not run: the builders (they need the research sheet or saved responses of the CityMETER service); they compile and write through the filter.
+- Not checked: the live page (this release is not published yet), Safari and Firefox, real map tiles.
+
 # Verification record — release 0.1.1 (2026-10-23)
 
 ผลตรวจแยกตามระดับ ผลในเครื่องไม่ใช่หลักฐานแทนเว็บจริง ส่วน “Live” บันทึกหลังเผยแพร่บน GitHub Pages เท่านั้น เวลาเป็นเวลาไทย (UTC+7)
@@ -80,7 +93,7 @@ Chrome ของเจ้าของ แผนที่ฐานและมว
 
 ## 8. รุ่น 0.5.0 — โลโก้เครือร้านจากชุดกลางของตระกูลเดโม (`20261124-r1`) — local
 
-- เจ้าของ 24 พ.ย. 2569 07:53 (VERBATIM): “ทำไมหลายร้านในศูนย์การค้าเราควรจะมี logo แล้ว แต่เวบเดโมไม่แสดงโลโก้ แก้ให้ครบทุก venue และตรวจใน dataset อื่นๆด้วยในเคสนี้หาวิธีแก้ที่แก้ได้ทุกที่เหมือนกัน” (ถามที่ CityMETER · Shopping Center; D64 ที่นั่นคือวิธีเดียวกันทุกเดโม)
+- ตามคำขอของเจ้าของ 24 พ.ย. 2569 (ถามที่ CityMETER · Shopping Center; D64 ที่นั่นคือวิธีเดียวกันทุกเดโม)
 - `python3 -I scripts/attach-family-logos.py --family <checkouts> --checked-on 2026-11-24`: คลัง 1,347 ไฟล์จาก 8 เดโม ไม่มีไฟล์ไม่ตรง SHA-256 · 4 จาก 32 เครือมีโลโก้ ทั้งหมดด้วยรหัสเดียวกันในชุด Beauty (`same-id`): Boots `PHB-929433e4…` · Watsons `PHB-094826b4…` · matsukiyo `PHB-53866673…` · LAB Pharmacy `PHB-c616dca1…` · ไฟล์ 4 ไฟล์ใน `assets/brand-logos/` (39 KB) ไบต์ตามที่ CityMETER · Shopping Center เผยแพร่ · รันซ้ำได้ไบต์เดิม
 - `npm test`: 105 / 105 (ใหม่ `tests/brand-logos.test.js` 4 ข้อ: ไบต์ของ kit · กฎของ kit · ไฟล์และเครือ · ระเบียนที่ไม่ปลอดภัยไม่ถูกวาด)
 - ชุดกลางในรุ่นนี้คือ citymeter-logos 1.1.0 (ไบต์เดียวกับ CityMETER · Shopping Center 0.9.8; 1.1.0 เพิ่ม `VenuePool` สำหรับโลโก้ศูนย์ กฎแบรนด์เหมือน 1.0.0) · `data/brand-logos.json` สร้างใหม่ด้วย 1.1.0 ได้ 4 เครือเดิม ไฟล์เดิม ต่างแค่ `meta.kit` และ commit ต้นทาง (Shopping Center `d10ca3e` บน main)
@@ -89,9 +102,9 @@ Chrome ของเจ้าของ แผนที่ฐานและมว
 
 ## 9. รุ่น 0.5.0 — live (24 พ.ย. 2569)
 
-- เจ้าของอนุมัติ merge และ publish ในแชต 24 พ.ย. 2569 (“Merge, publish และทำต่อ (Recommended)”) · PR #16 merged `28460ab`
+- เจ้าของอนุมัติให้ merge และเผยแพร่ 24 พ.ย. 2569 · PR #16 merged `28460ab`
 - GitHub Pages: `index.html` ใช้แท็ก `20261124-r1` · `npm run handoff:manifest` (215 ไฟล์, commit `28460ab`) · `npm run verify:live` 185 ok · 0 failed
-- citymeter.pages.dev: montri-th/citymeter-pages-deploy run 45318129145 สำเร็จ “114 / 114 live checks passed”
+- citymeter.pages.dev: the portal's deploy run 45318129145 สำเร็จ “114 / 114 live checks passed”
 - Headless Chrome บน GitHub Pages 1,440 px (แผนที่ฐานถูก proxy ของตู้ทำงานกั้น): ชิปเครือร้านของกรุงเทพฯ แสดงโลโก้ Boots (`287a9650b56b68d1d91b.png`) และ Watsons (`ec9a8e0cb4883ab32013.png`) · `__citymeterI18n.missing` 0
 - ยังไม่ได้ตรวจด้วยตาใน Chrome ของเจ้าของบน citymeter.pages.dev: ส่วนขยาย Claude in Chrome ไม่ได้เชื่อมต่อระหว่างตรวจ
 

@@ -1,6 +1,5 @@
 /**
- * D64 of CityMETER · Shopping Center (owner 2026-11-24 07:53, VERBATIM: “ทำไมหลายร้านในศูนย์การค้าเราควรจะมี logo แล้ว แต่
- * เวบเดโมไม่แสดงโลโก้ แก้ให้ครบทุก venue และตรวจใน dataset อื่นๆด้วยในเคสนี้หาวิธีแก้ที่แก้ได้ทุกที่เหมือนกัน”): chain logos the
+ * D64 of CityMETER · Shopping Center (at the owner's request of 2026-11-24): chain logos the
  * CityMETER family already verified, found by the shared kit (scripts/logo-kit/, citymeter-logos) the same way as in every demo.
  */
 import test from 'node:test';
