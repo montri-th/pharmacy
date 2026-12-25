@@ -35,7 +35,7 @@ export const pct = (part, whole) => (whole ? `${NUMBER.format(Math.round((part /
 const km = n => (n >= 10 ? NUMBER.format(n) : DEC1.format(n));
 /** A number and its unit never split across lines (“2.1 ร้าน/” + “ตร.กม.” on a phone — live walk 2026-10-23). */
 const nw = html => `<span class="nowrap">${html}</span>`;
-const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } };
+const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' && !/(^|\.)github(usercontent)?\.com$/.test(u.hostname) ? u.href : ''; } catch { return ''; } };
 
 export function link(url, label, cls = 'source-link') {
   const u = safeURL(url);
