@@ -79,6 +79,8 @@ export default {
     'ปรับแผนที่ให้เห็นพื้นที่ที่โฟกัสหรือพื้นที่ที่เลือก': 'Fit the map to the focused or selected areas',
     'ดูทั้งประเทศ: กรอบจังหวัดแสดงจำนวนร้าน ทุกพื้นที่มีสี (ล้างตัวกรองจังหวัดและโฟกัส)': 'View the whole country: province frames show the number of pharmacies and every area is coloured (clears the province filter and the focus)',
     'สลับมุมมอง 3 มิติ (อาคารทั้งเมือง) กับแผนผัง 2 มิติ': 'Switch between the 3D view (buildings across the city) and the 2D plan',
+    'มุมสถาปนิก': 'Architect view',
+    'มุมสถาปนิก: เปอร์สเปกทีฟ 2 จุดเมื่อเปิดร้าน อาคารรอบข้างจางลง อาคารที่บังร้านโปร่งใส': 'Architect view: two-point perspective while a shop is open; surrounding buildings fade and buildings in front of the shop turn see-through',
     'แสดงหรือซ่อนสีและขอบเขตแขวง/ตำบล': 'Show or hide subdistrict colours and boundaries',
     'คำอธิบายแผนที่': 'Map legend',
     'ข้อค้นพบแรก': 'First finding',
