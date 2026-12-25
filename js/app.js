@@ -53,6 +53,7 @@ import {buildOverview, buildAreaProfile, buildDistrictProfile, buildStoreDetail,
 import {renderOverview, renderArea, renderDistrict, renderBuilding, renderStore, renderFilterChips, esc, num, dens} from './panel.js';
 import {setBrandLogos} from './brand-logos.js';
 import {joinRows, containsPoint} from './building-join.js';
+import {createLoneBuilding} from './lone-building.js';
 import {installSiteCampus, CAMPUS_LAYER} from './shell/venue-campus.js';
 import {installVenueXray} from './shell/venue-xray.js';
 import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE} from './map-style.js';
@@ -65,7 +66,11 @@ import {pageTitle} from './shell/title.js';
 import {cueMarkup} from './cues.js';
 import {contextSection, contextFile, contextDoc, validContext, viewFor} from './context-trends.js';
 import {LANG} from './shell/i18n.js';
+import {createMarket} from './shell/market.js';
+import {pageFreshness} from './shell/fresh-line.js';
 import {LOOK} from './look.js';
+
+const freshness = pageFreshness();        // which source waits for its next round (data/freshness.json)
 
 const $ = id => document.getElementById(id);
 const FIELDS = ['search', 'group', 'quality', 'province', 'brand', 'count'];
@@ -81,7 +86,7 @@ const mobilePortrait = () => matchMedia('(max-width: 760px) and (orientation: po
 
 const state = {
   // Area trends are loaded once per relative file, as each view is shown.
-  context: {docs: new Map(), loading: new Set(), failed: new Set(), view: '', chip: ''},
+  context: {docs: new Map(), loading: new Set(), failed: new Set(), view: 'births-deaths', chip: ''},
   data: null, index: null, provincesGeo: null, frames: null,
   scopeRows: [], baseRows: [], rows: [], insight: null,
   view: 'density', page: 0,
@@ -376,6 +381,23 @@ function loadContext(view, file) {
     .finally(() => { c.loading.delete(file); if (state.data) renderPanel(); });
 }
 
+// Reading the market (shared shell, js/shell/market.js): the area on screen, or the whole country without one, or the shop that is open.
+const market = createMarket({fetchJSON, dataset: 'pharmacy'});
+/** `also`: this page’s rows outside the licence count there (chains’ own lists, the council’s directory): none found is a gap only when it is 0. */
+function marketView() {
+  const {mode, id} = state.panel, rows = state.data.rows, province = values().province, r = mode === 'store' ? rowById(id) : mode === 'building' ? currentBuilding()?.rows.find(hasPoint) : null;
+  if (r) return hasPoint(r) ? {lon: r.longitude, lat: r.latitude, province: r.province, district: r.district, subdistrict: r.area} : {code: r.area ? `${r.province}/S/${r.area}` : r.district ? `${r.province}/D/${r.district}` : r.province};
+  const d = mode === 'district' && districtById(id), a = mode === 'area' && state.index.byId.get(id);
+  if (!d && !a && mode !== 'overview') return null;
+  const brands = new Map();
+  let also = 0;
+  for (const x of rows) {
+    if (d ? x.district !== d.id : a ? x.area !== a.id : province && x.province !== province) continue;
+    if (!x.licensed) also++; else if (x.brand) brands.set(x.brand.name, (brands.get(x.brand.name) || 0) + 1);
+  }
+  return {code: d ? `${d.province}/D/${d.id}` : a ? `${a.province}/S/${a.id}` : province || 'TH', own: {also, listed: true, brands: [...brands]}};
+}
+
 function renderPanel(summary = summarize(state.rows)) {
   const view = $('panel-view');
   const focusedContext = document.activeElement?.closest('#ctx-trend [data-context-view], #ctx-trend [data-trend-chip]');
@@ -387,7 +409,7 @@ function renderPanel(summary = summarize(state.rows)) {
   if (mode === 'area') html = renderArea(buildAreaProfile(state.scopeRows, id, state.index, groups), ctx);
   else if (mode === 'district') html = renderDistrict(buildDistrictProfile(state.scopeRows, id, state.index, groups), densityClassOf, ctx);
   else if (mode === 'building') html = renderBuilding(buildBuildingProfile(currentBuilding(), state.index, groups), ctx);
-  else if (mode === 'store') html = renderStore(buildStoreDetail(rowById(id), {scopeRows: state.scopeRows, allRows: state.data.rows, index: state.index, groups, building: storeBuilding(id)}), ctx);
+  else if (mode === 'store') html = renderStore({...buildStoreDetail(rowById(id), {scopeRows: state.scopeRows, allRows: state.data.rows, index: state.index, groups, building: storeBuilding(id)}), lone: loneLine()}, ctx);
   state.renderedSig = panelSpatialSig();
   if (!html) {
     const province = $('province').value;
@@ -404,6 +426,7 @@ function renderPanel(summary = summarize(state.rows)) {
     if (district) html += contextHTML(`${district.province}/D/${district.id}`);
   }
   view.innerHTML = html;
+  market.mount(view, marketView());
   // The panel is rebuilt when an optional file arrives. Keep the active trend control focused.
   if (focusedContext) {
     const {contextView, trendChip} = focusedContext.dataset;
@@ -562,6 +585,17 @@ function refreshJoin() {
   return true;
 }
 
+/** The building of a shop that stands alone, and the words that say how it was found (js/lone-building.js). */
+const lone = createLoneBuilding({buildings: () => state.massing?.buildings() || [], version: () => state.massing?.version ?? 0, lang: LANG, again: () => { if (state.loaded) applyJoin(); }});
+/** How the building of the open store was found: null in a mall with a checked site, for a store without a point and without a map; undefined while the buildings there are read. */
+function loneState() {
+  const r = state.panel.mode === 'store' ? rowById(state.panel.id) : null;
+  if (!r || !hasPoint(r) || !state.massing || siteAnswer()?.fromSite) return null;
+  return lone.stateOf(r.id, [r.longitude, r.latitude], {inside: Boolean(state.join?.byRow.get(r.id)), sited: !state.campus || siteAnswer() !== undefined});
+}
+/** The line of the panel about it; '' without one. */
+const loneLine = () => { const s = loneState(); return s === null ? '' : lone.words(s); };
+
 /** Store panel: the drawn building its published point falls in (and how many other rows share it). */
 function storeBuilding(id) {
   const key = state.join?.byRow.get(id);
@@ -572,11 +606,11 @@ function storeBuilding(id) {
 /** What the open panel shows from the join — re-render only when this changes. */
 function panelSpatialSig() {
   if (state.panel.mode !== 'store') return '';
-  const b = storeBuilding(state.panel.id);
-  return b ? `${b.key}|${b.others}` : '';
+  const b = storeBuilding(state.panel.id), l = loneState();
+  return `${b ? `${b.key}|${b.others}` : ''}|${l === null ? '' : l ? `${l.how}${l.distanceM || ''}` : 'reading'}`;
 }
 
-/** OSM buildings drawn in the data colour: the open building, or the building the open store's point falls in. */
+/** OSM buildings drawn in the data colour: the open building, or the building the open store's point falls in, else the nearest one to it (js/lone-building.js). */
 function highlightIds() {
   const j = state.join;
   if (!j) return [];
@@ -584,7 +618,9 @@ function highlightIds() {
   if (b) return b.footprint?.ref != null ? [b.footprint.ref] : [];
   if (state.panel.mode === 'store') {
     const key = j.byRow.get(state.panel.id), fp = key ? j.buildings.get(key) : null;
-    return fp ? [fp.ref] : [];
+    if (fp) return [fp.ref];
+    const near = loneState();
+    return near?.how === 'nearest' ? [near.pieceId] : [];
   }
   return [];
 }
@@ -649,12 +685,13 @@ function frameSolid(targets, {preset, maxZoom, points = [], side = 0, animate: a
 
 function applyJoin() {
   refreshJoin();
+  lone.sign(loneState());
   const n = state.massing?.setHighlight(highlightIds()) || 0, site = (state.campus?.features() || []).length > 0;
   applyScene();
   state.blueBuildings = n > 0 || site;
   document.querySelector('.map-panel')?.classList.toggle('has-open-building', state.blueBuildings);
   const label = $('legend-building-label');
-  if (label) label.textContent = site ? 'อาคารของศูนย์ที่ร้านอยู่' : currentBuilding() ? 'อาคารที่เปิดอยู่' : 'อาคารที่จุดของร้านตก';
+  if (label) label.textContent = site ? 'อาคารของศูนย์ที่ร้านอยู่' : currentBuilding() ? 'อาคารที่เปิดอยู่' : loneState()?.how === 'nearest' ? (LANG === 'en' ? 'Building nearest to the pin' : 'อาคารที่ใกล้หมุดที่สุด') : 'อาคารที่จุดของร้านตก';
   if (state.panel.mode === 'store' && panelSpatialSig() !== state.renderedSig) renderPanel();
   refitStore();
 }
@@ -1134,12 +1171,14 @@ function installSpatialLayers() {
   const palette = basemapPalette(theme());
   state.provinceLayers = state.provincesGeo?.features?.length ? installProvinceLayers(map, state.provincesGeo) : null;
   state.areaLayers = installAreaLayers(map, {areas: state.frames.areas(), districts: state.frames.districts()});
+  // The dashes on the ground round a building that is only the nearest one, under every building (js/lone-building.js).
+  lone.install(map, {beforeId: MASSING_BEFORE});
   state.massing = installMassing(map, {
     beforeId: MASSING_BEFORE,
     // The open building is drawn in the data colour (LDS map.activeLayer), read from the theme.
     colors: {quiet: palette.massingQuiet, focus: palette.massingFocus, ground: palette.ground, venue: cssVar('--map-active-layer') || undefined},
     tileUrl: t => (state.tileTemplate ? state.tileTemplate.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y) : ''),
-    onResult: result => { $('map-status').dataset.massing = `${result.features || 0}`; applyJoin(); },
+    onResult: result => { $('map-status').dataset.massing = `${result.features || 0}`; lone.read(result, state.map?.getCenter().toArray()); applyJoin(); },
   });
   // The whole campus of the mall the open pharmacy stands in: every building of its checked site (js/shell/venue-campus.js).
   state.campus = installSiteCampus(map, {fetchJSON, beforeId: MASSING_BEFORE, colors: () => ({fill: cssVar(LOOK.tokens.place)}),

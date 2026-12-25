@@ -364,7 +364,7 @@ export function renderStore(d, ctx = {}) {
     ? `<span class="data-number">${esc(coords)}</span><br><span class="hint">${esc(POINT_ROLE_TH[r.pointRole] || 'จุดที่แหล่งเผยแพร่')} · ไม่ใช่ทางเข้าร้านหรือผลสำรวจ</span>`
     : '<span>แหล่งข้อมูลไม่เผยแพร่พิกัด</span><br><span class="hint">จึงไม่มีหมุดบนแผนที่ ร้านยังนับอยู่ในพื้นที่ตามที่แหล่งระบุ</span>';
   const bd = d.building;
-  const building = bd ? `<dt>อาคาร</dt><dd>${bd.others ? `<button type="button" class="link-button" data-action="select-building" data-id="${esc(bd.key)}">จุดของร้านตกในอาคารเดียวกับอีก ${num(bd.others)} ${esc(unit.one)}</button>` : 'จุดของร้านตกในอาคารบนแผนที่ · ไม่มีร้านอื่นในอาคารนี้ตามตัวกรอง'}<br><span class="hint">ขอบอาคาร OpenStreetMap · ไม่ได้ยืนยันว่าตั้งอยู่ในอาคาร</span></dd>` : '';
+  const building = bd ? `<dt>อาคาร</dt><dd>${bd.others ? `<button type="button" class="link-button" data-action="select-building" data-id="${esc(bd.key)}">จุดของร้านตกในอาคารเดียวกับอีก ${num(bd.others)} ${esc(unit.one)}</button>` : 'จุดของร้านตกในอาคารบนแผนที่ · ไม่มีร้านอื่นในอาคารนี้ตามตัวกรอง'}<br><span class="hint">ขอบอาคาร OpenStreetMap · ไม่ได้ยืนยันว่าตั้งอยู่ในอาคาร</span></dd>` : d.lone ? `<dt>อาคาร</dt><dd>${esc(d.lone)}</dd>` : '';
   const status = r.status === 'source_temporary_closed' ? '<br><span class="hint">หน้าสาขาของเครือระบุว่าปิดชั่วคราว (ตรวจ 22 ต.ค. 2569)</span>'
     : r.status === 'source_future_opening_review' ? '<br><span class="hint">หน้าสาขาของเครือระบุว่าเป็นสาขาที่กำลังจะเปิด</span>' : '';
   const sourceLine = `${esc(SOURCE_TYPE_TH[r.sourceType] || 'แหล่งข้อมูล')}${r.url ? ` · ${link(r.url, 'เปิดหน้าแหล่ง')}` : ''}${r.sources > 1 ? ` · พบใน ${num(r.sources)} แหล่ง` : ''}${r.url ? '' : sourceLink(r, 'url')}`;
