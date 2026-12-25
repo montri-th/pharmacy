@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Build the demo's administrative frames from CityMETER production boundaries (all 77 provinces).
 
-Inputs (not committed — public, read-only responses saved with their receipts):
-  --api   directory with base-lv0.json and base-{province uuid}.json (+ .meta.json receipts)
-          GET https://landometer.com/api/v2/citymeter-v3/base/info/lv0 and /lv1/{province uuid}
-  --geom  directory with SUBDISTRICT-{uuid}.json (+ .meta.json receipts: url, status, bytes, sha256, retrieved_at)
-          GET https://landometer.com/api/v2/citymeter-v3/base/info/geom/{uuid}/SUBDISTRICT
+Inputs (not committed — read-only responses of the CityMETER service saved with their receipts; its address and the ids it
+gives an area stay in those files, a published file names an area by its official code):
+  --api   directory with base-lv0.json (the provinces) and base-{province id}.json (+ .meta.json receipts)
+  --geom  directory with SUBDISTRICT-{id}.json (+ .meta.json receipts: status, bytes, sha256, retrieved_at)
   --mapshaper  command for mapshaper 0.6.x (default: "npx mapshaper")
 
 Outputs (under --out):
@@ -24,6 +23,11 @@ provinces too, because every subdistrict is simplified in one pass); districts a
 dissolved from the simplified subdistricts so every level nests exactly.
 """
 import argparse, datetime, hashlib, json, os, shlex, subprocess, sys, tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from publication_filter import clean  # noqa: E402  (contact data and service addresses never reach a published file)
+
+RECORD = 'CityMETER production boundary record'   # what a published file says for an answer of the service
 
 
 def load(path):
@@ -66,31 +70,31 @@ def main():
 
     receipts = []
     raw, meta = verified(os.path.join(a.api, 'base-lv0.json'))
-    receipts.append({'id': 'lv0', 'url': meta['url'], 'sha256': meta['sha256'], 'bytes': meta['bytes'], 'retrievedAt': meta['retrieved_at']})
+    receipts.append({'id': 'lv0', 'url': RECORD, 'sha256': meta['sha256'], 'bytes': meta['bytes'], 'retrievedAt': meta['retrieved_at']})
     lv0 = value(json.loads(raw))
     provinces, districts_meta, features = {}, {}, []
     for p in lv0['provinceInfos']:
         raw, meta = verified(os.path.join(a.api, f"base-{p['id']}.json"))
-        receipts.append({'id': p['id'], 'url': meta['url'], 'sha256': meta['sha256'], 'bytes': meta['bytes'], 'retrievedAt': meta['retrieved_at']})
+        receipts.append({'id': p['abbrEn'], 'url': RECORD, 'sha256': meta['sha256'], 'bytes': meta['bytes'], 'retrievedAt': meta['retrieved_at']})
         base = value(json.loads(raw))
-        provinces[p['abbrEn']] = {'id': p['abbrEn'], 'code': p['code'], 'uuid': p['id'], 'name': p['nameTh'], 'nameEn': p['nameEn'], 'areaSqm': p['areaSqm'],
+        provinces[p['abbrEn']] = {'id': p['abbrEn'], 'code': p['code'], 'name': p['nameTh'], 'nameEn': p['nameEn'], 'areaSqm': p['areaSqm'],
                                   'districts': len(base['districtInfos']), 'subdistricts': len(base['subdistrictInfos'])}
         dist = {d['code']: d for d in base['districtInfos']}
         subs_per_district = {}
         for s in base['subdistrictInfos']:
             subs_per_district[s['code'][:4]] = subs_per_district.get(s['code'][:4], 0) + 1
         for d in base['districtInfos']:
-            districts_meta[d['code']] = {'id': d['code'], 'uuid': d['id'], 'name': d['nameTh'], 'nameEn': d.get('nameEn') or '',
+            districts_meta[d['code']] = {'id': d['code'], 'name': d['nameTh'], 'nameEn': d.get('nameEn') or '',
                                          'province': p['abbrEn'], 'areaSqm': d['areaSqm'], 'subdistricts': subs_per_district.get(d['code'], 0)}
         for s in base['subdistrictInfos']:
             graw, gmeta = verified(os.path.join(a.geom, f"SUBDISTRICT-{s['id']}.json"))
             geom = value(json.loads(graw))
             if not geom or geom.get('type') not in ('Polygon', 'MultiPolygon'):
                 sys.exit(f'missing geometry for subdistrict {s["code"]}')
-            receipts.append({'id': s['id'], 'url': gmeta['url'], 'sha256': gmeta['sha256'], 'bytes': gmeta['bytes'], 'retrievedAt': gmeta['retrieved_at']})
+            receipts.append({'id': s['code'], 'url': RECORD, 'sha256': gmeta['sha256'], 'bytes': gmeta['bytes'], 'retrievedAt': gmeta['retrieved_at']})
             d = dist.get(s['code'][:4], {})
             features.append({'type': 'Feature', 'geometry': geom, 'properties': {
-                'id': s['code'], 'uuid': s['id'], 'name': s['nameTh'], 'nameEn': s.get('nameEn') or '',
+                'id': s['code'], 'name': s['nameTh'], 'nameEn': s.get('nameEn') or '',
                 'district': s['code'][:4], 'districtName': d.get('nameTh', ''), 'province': p['abbrEn'],
                 'provinceDopa': p['code'], 'areaSqm': s['areaSqm']}})
 
@@ -127,8 +131,8 @@ def main():
     now = datetime.date.today().isoformat()
     prov = {
         'source': 'CityMETER production boundaries (public read-only API)',
-        'geometryEndpoint': 'https://landometer.com/api/v2/citymeter-v3/base/info/geom/{uuid}/SUBDISTRICT',
-        'attributeEndpoint': 'https://landometer.com/api/v2/citymeter-v3/base/info/lv1/{province uuid}',
+        'geometryEndpoint': RECORD,
+        'attributeEndpoint': RECORD,
         'retrievedOn': min(r['retrievedAt'] for r in receipts)[:10],
         'builtOn': now,
         'simplification': f'mapshaper -simplify interval={a.interval} keep-shapes -clean over all 7,436 subdistricts in one pass (display only, topology preserved); districts dissolved from the simplified subdistricts; provinces dissolved then simplified at interval={a.province_interval} for the country view',
@@ -168,7 +172,7 @@ def main():
 
     def dump(path, obj):
         with open(os.path.join(a.out, path), 'w', encoding='utf-8') as fh:
-            json.dump(obj, fh, ensure_ascii=False, separators=(',', ':'))
+            json.dump(clean(obj, path), fh, ensure_ascii=False, separators=(',', ':'))
         return os.path.getsize(os.path.join(a.out, path))
 
     print('data/provinces.geojson', len(pfc['features']), dump('data/provinces.geojson', {'type': 'FeatureCollection', 'metadata': {**prov, 'level': 'PROVINCE', 'features': len(pfc['features'])}, 'features': pfc['features']}))

@@ -1,0 +1,10 @@
+{
+  "about": "What scripts/publication_filter.py reads in this repository, and what it leaves out besides contact data and service addresses.",
+  "files": ["data/*.json", "data/*.geojson", "data/frames/*.json"],
+  "tables": [{"file": "data/pharmacies.json", "path": "urls"}],
+  "drop": [
+    {"file": "data/frames/*.json", "path": "*.features*.properties.uuid", "why": "an area's id inside CityMETER; the page and its links use the official code"},
+    {"file": "data/provinces.geojson", "path": "features[].properties.uuid", "why": "the same id of a province; the page uses the province code"},
+    {"file": "data/area-index.json", "path": "provinces[].uuid", "why": "the same id; nothing on the page reads it"}
+  ]
+}

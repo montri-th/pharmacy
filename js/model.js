@@ -76,13 +76,14 @@ export function decodeDataset(json, index) {
     const brand = c.brand[i] >= 0 ? brands[c.brand[i]] : null;
     const pt = point.get(i);
     const evidence = V.evidence?.[c.evidence[i]] || 'licensed';
+    const from = json.urls[c.url[i]] || ''; // a link, or {site, withheld} where the link itself carries a contact detail
     const row = {
       id: c.key[i], name: c.name[i] || '', index: i,
       group: group.index, groupId: group.id, series: group.series,
       brand, candidate: c.candidate[i] >= 0 ? brands[c.candidate[i]] : null,
       evidence, licensed: evidence === 'licensed', licence: c.licence[i] || null, quality: c.quality[i] === 1,
       area, district, province, admin: V.admin?.[c.admin[i]] || 'none',
-      sourceType: V.sourceTypes?.[c.source[i]] || '', url: c.url[i] >= 0 ? json.urls[c.url[i]] : '', sources: c.sources[i] || 1,
+      sourceType: V.sourceTypes?.[c.source[i]] || '', url: typeof from === 'string' ? from : '', urlSite: from.site || '', sources: c.sources[i] || 1,
       status: V.status?.[c.status[i]] || 'not_field_verified', brandStatus: V.brandStatus?.[c.brandStatus[i]] || '',
       longitude: pt ? pt.lon : null, latitude: pt ? pt.lat : null, pointRole: pt ? pt.role : '',
     };

@@ -4,8 +4,8 @@
 Inputs (internal, never committed):
   --sheet  xlsx export of “CityMETER Pharmacy Thailand — Research Master 2026-10-22”
            (tabs 00_README, 01_BRANDS, 02_STORES, 04_SOURCES, 05_REVIEW_QUEUE, 07_PROVINCE_COVERAGE)
-  --api    production base info responses (base-lv0.json, base-{province uuid}.json) — the code lists
-  --geom   production subdistrict geometry responses (SUBDISTRICT-{uuid}.json) — only for rows that
+  --api    production base info responses (base-lv0.json, base-{province id}.json) — the code lists
+  --geom   production subdistrict geometry responses (SUBDISTRICT-{id}.json) — only for rows that
            carry a published source point but no usable administrative names (see ADMIN METHODS)
   --index  data/area-index.json from scripts/build-boundaries.py (every code written here must exist there)
 
@@ -33,6 +33,9 @@ import argparse, collections, datetime, hashlib, json, math, os, re, sys, unicod
 import openpyxl
 import warnings
 warnings.filterwarnings('ignore', category=DeprecationWarning)
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from publication_filter import clean  # noqa: E402  (contact data and service addresses never reach a published file)
 
 GROUPS = [
     # id, Thai label, English label, segments of 01_BRANDS / 02_STORES
@@ -431,7 +434,7 @@ def main():
     os.makedirs(os.path.join(a.out, 'data'), exist_ok=True)
     path = os.path.join(a.out, 'data', 'pharmacies.json')
     with open(path, 'w', encoding='utf-8') as fh:
-        json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
+        json.dump(clean(out, 'data/pharmacies.json'), fh, ensure_ascii=False, separators=(',', ':'))
     print('data/pharmacies.json', n, 'rows', os.path.getsize(path), 'bytes')
     print(json.dumps(meta['counts'], ensure_ascii=False))
     bad = [c for c in coverage_check if c['expected'] != c['stated']]

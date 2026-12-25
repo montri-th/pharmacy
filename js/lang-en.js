@@ -326,6 +326,8 @@ export default {
     'หน้าทางการของเครือ (LINE)': "Chain's official page (LINE)",
     'หน้าผู้ประกอบการบนเว็บหางาน': 'Employer page on a job site',
     'เปิดหน้าแหล่ง': 'Open the source page',
+    'ชื่อเว็บไซต์ของแหล่งที่ทะเบียนอ้าง': 'Name of the site the register cites',
+    'ไม่แสดงลิงก์ เพราะที่อยู่ของหน้านั้นมีข้อมูลติดต่อ': 'Link not shown: the address of that page carries contact details',
     'สถานะเปิดร้านยังไม่ได้ตรวจภาคสนาม': 'Whether the pharmacy is open has not been field-checked',
     'รหัสรายการในชุดข้อมูลนี้': 'Record ID in this dataset',
     'อาจเป็นร้านเดียวกันที่พบในหลายแหล่ง ชีตวิจัยแยกไว้เพราะหลักฐานยืนยันตัวตนยังไม่พอ': 'May be the same pharmacy found in several sources; the research sheet keeps them apart because the identity evidence is not enough yet',

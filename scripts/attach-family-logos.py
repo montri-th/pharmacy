@@ -4,8 +4,7 @@
   python3 -I scripts/attach-family-logos.py --family <dir holding the demo checkouts> --checked-on YYYY-MM-DD \
       [--library <logo library web manifest json> --files <dir of downloaded logo files>]
 
-Owner 2026-11-24 07:53, VERBATIM: “ทำไมหลายร้านในศูนย์การค้าเราควรจะมี logo แล้ว แต่เวบเดโมไม่แสดงโลโก้ แก้ให้ครบทุก venue
-และตรวจใน dataset อื่นๆด้วยในเคสนี้หาวิธีแก้ที่แก้ได้ทุกที่เหมือนกัน”. This demo collected no chain logos (research round of
+At the owner's request of 2026-11-24. This demo collected no chain logos (research round of
 22 Oct 2026, meta.logos), yet the Beauty research master registered Watsons, Boots, matsukiyo and LAB Pharmacy under the
 same brand ids (PHB-…) with verified files that CityMETER · Shopping Center ships. The shared kit
 (scripts/logo-kit/citymeter_logos.py, citymeter-logos) finds them the same way in every demo: own id → the same id in another
@@ -15,7 +14,7 @@ Writes data/brand-logos.json (one record per chain that has a file, with the bas
 commits, the chains still without a file) and copies the files to assets/brand-logos/<sha20>.<ext>, bytes as the source demo
 shipped them. data/pharmacies.json is not changed; the page reads the logos as an optional file.
 
---library (0.5.1, owner 2026-11-24 14:47 “ต่อครับ”): the Pharmacy logo library's web manifest, which the research team wrote
+--library (0.5.1, at the owner's request of 2026-11-24): the Pharmacy logo library's web manifest, which the research team wrote
 beside the files (mappings + assets; the research master is too large to export through Drive). A chain the family pool
 leaves without a logo takes the library's file when the mapping's result is collected, its role brand_primary and the file's
 bytes equal the manifest's SHA-256 (found in --files by SHA-256 only, never by name). Plate: the dark plate where the
@@ -31,12 +30,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts' / 'logo-kit'))
 import citymeter_logos as kit  # noqa: E402
+sys.path.insert(0, str(ROOT / 'scripts'))
+from publication_filter import clean  # noqa: E402  (contact data and service addresses never reach a published file)
 
 DATASET = 'research.TH.pharmacy'
 EXT = {'image/svg+xml': 'svg', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif'}
 
 
-# Owner 2026-11-24 16:48, VERBATIM: “Tsuruha, True Shop, OPPO, Vivo, iStudio, Nintendo, LEGO ใช้โลโก้ที่มีไปเลย ผมยกเว้นให้”:
+# At the owner's request of 2026-11-24:
 # Tsuruha's library file is a shared chain banner; the owner allows it as the chain's logo. Only this id.
 OWNER_ROLE_EXCEPTIONS = {'PHB-b96442c37e0896c5': 'Tsuruha'}
 
@@ -122,7 +123,7 @@ def main():
         },
         'logos': dict(sorted(logos.items())),
     }
-    (ROOT / 'data' / 'brand-logos.json').write_text(json.dumps(body, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    (ROOT / 'data' / 'brand-logos.json').write_text(json.dumps(clean(body, 'data/brand-logos.json'), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(json.dumps({'brands': len(data['brands']), 'withLogo': len(logos), 'by': {k: v['basis'] for k, v in logos.items()}}, ensure_ascii=False))
 
 

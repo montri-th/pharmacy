@@ -87,7 +87,7 @@ test('publication hygiene: no phone, address, map link, notes or raw records; li
   const text = JSON.stringify(raw);
   for (const k of ['phone', 'address', 'map_url', 'source_observation_ids', 'latitude', 'longitude']) assert.ok(!Object.keys(raw.cols).includes(k), k);
   assert.ok(!/(docs|drive)\.google\.com/.test(text), 'no Google document link');
-  assert.ok(raw.urls.every(u => /^https:\/\//.test(u)), 'source links are https');
+  assert.ok(raw.urls.every(u => /^https:\/\//.test(u.site ? `https://${u.site}` : u)), 'source links are https');
   assert.ok(!/\b0\d{1,2}[- ]?\d{3}[- ]?\d{4}\b/.test(text), 'no telephone-like numbers');
 });
 
@@ -133,7 +133,9 @@ test('boundaries: 7,436 subdistricts, 928 districts and 77 provinces from produc
   const receipts = readJSON('data/boundary-receipts.json');
   assert.equal(receipts.receipts.length, 7514, '7,436 subdistrict geometries + 77 province attribute files + the country list');
   assert.equal(indexJSON.metadata.receipts, 7514);
-  for (const r of receipts.receipts) { assert.match(r.sha256, /^[a-f0-9]{64}$/); assert.match(r.url, /^https:\/\/landometer\.com\/api\/v2\/citymeter-v3\/base\/info\//); }
+  // A receipt is named by the official code of its area, never by an id or an address of the service.
+  assert.deepEqual(receipts.receipts.map(r => r.id).sort(), ['lv0', ...index.provinces.map(p => p.id), ...index.areas.map(a => a.id)].sort());
+  for (const r of receipts.receipts) { assert.match(r.sha256, /^[a-f0-9]{64}$/); assert.equal(r.url, 'CityMETER production boundary record'); }
   // Same recipe as scripts/build-boundaries.py: sha256(json.dumps(sorted((id, sha256) …))) with Python's default separators.
   const pairs = receipts.receipts.map(r => [r.id, r.sha256]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : 1));
   const python = `[${pairs.map(([id, h]) => `["${id}", "${h}"]`).join(', ')}]`;

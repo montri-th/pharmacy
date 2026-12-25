@@ -1,7 +1,6 @@
 /**
  * Chain logos the CityMETER demo family already verified (data/brand-logos.json, written by scripts/attach-family-logos.py
- * with the shared kit citymeter-logos — D64 of CityMETER · Shopping Center, owner 2026-11-24 07:53: “… หาวิธีแก้ที่แก้ได้
- * ทุกที่เหมือนกัน”). This research round collected no chain logos; Watsons, Boots, matsukiyo and LAB Pharmacy carry the same
+ * with the shared kit citymeter-logos — D64 of CityMETER · Shopping Center, at the owner's request of 2026-11-24). This research round collected no chain logos; Watsons, Boots, matsukiyo and LAB Pharmacy carry the same
  * brand ids in the Beauty research master, whose verified files CityMETER · Shopping Center ships.
  * Optional: until the file loads, or if it fails, a chain reads by its name alone. A logo sits beside the name, which stays
  * the identity; it changes no count, filter or rank. Collecting a file is not a trademark licence.
