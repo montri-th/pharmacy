@@ -59,7 +59,7 @@ export const EVIDENCE_SHORT = Object.freeze({licensed: 'ใบอนุญาต
  * Decode data/pharmacies.json into row objects plus dictionaries.
  * `index` is the area index (js/areas.js#buildAreaIndex): every placed code must exist there.
  */
-export function decodeDataset(json, index) {
+export function decodeDataset(json, index, only = null) {
   if (!json?.cols || !Array.isArray(json.cols.key)) throw new Error('Invalid pharmacy dataset');
   const c = json.cols, n = c.key.length, V = json.vocab || {};
   const groups = (json.groups || []).map((g, i) => ({...g, index: i, series: seriesOf(g.id), short: GROUP_SHORT[g.id] || g.th}));
@@ -67,7 +67,7 @@ export function decodeDataset(json, index) {
   const point = new Map((json.points || []).map(([i, lat, lon, role]) => [i, {lat, lon, role: V.pointRoles?.[role] || ''}]));
   const rows = [];
   let dropped = 0;
-  for (let i = 0; i < n; i++) {
+  for (const i of only || Array(n).keys()) { // `only`: the rows a part has brought (js/shell/parts.js)
     const area = c.area[i] >= 0 ? json.areas[c.area[i]] : '';
     const district = c.district[i] >= 0 ? json.districts[c.district[i]] : '';
     const province = c.province[i] >= 0 ? json.provinces[c.province[i]] : '';
