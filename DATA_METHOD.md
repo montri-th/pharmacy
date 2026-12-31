@@ -190,3 +190,12 @@ range choices, table, and source and retrieval date.
 - **ยังไม่พบอาคาร:** ไม่มีอาคารในระยะ 25 เมตร พูดคำนี้หลังจากอ่านอาคารรอบจุดแล้วเท่านั้น และหลังจากรู้แล้วว่าจุดไม่ได้อยู่ในศูนย์การค้าที่ตรวจขอบเขตไว้
 
 อาคารที่ใกล้ที่สุดเป็นเพียงอาคารที่น่าจะใช่ ไม่นับเป็นร้านในอาคาร ไม่เปลี่ยนจำนวนร้านของอาคาร พื้นที่ หรือสถานที่ใด และไม่ใช่ที่อยู่ของร้าน
+
+## Names, links, buildings and people round a point (release 0.5.29)
+
+- **A name typed.** The list under the search box is made in the browser from the data of this page (`js/find.js`) and from the names of provinces, districts and subdistricts of CityMETER · Administrative Area (`data/market/names.json`). A name written another way, on the other keyboard layout or with a word one or two keys off is still found; a guess stands apart under its own heading. A press opens the view the name means, and nothing in the data changes.
+- **The building of a pin.** While nothing is open, a close view colours the building each point stands in, else the nearest one within 25 m. Footprints are OpenStreetMap, or CityMETER Building V4 where the unit rules say so. It does not confirm that the place occupies that building. CityMETER’s buildings are waited for 2.5 seconds at most; until they come, or when the service does not answer, OpenStreetMap’s are drawn in their place.
+- **Where this kind of business gathers.** The market section names the neighbourhoods of this kind, what they stand with and the places that look the same and have none, from `data/market/zones/pharmacy.json` of CityMETER · Administrative Area (its DATA_METHOD, section 28). They are drawn from the points of this page and are no administrative area. Standing near is an observation, not a cause.
+- **All the places of one brand or one company.** A view about one of them shows every place it has here and says first how they stand by province. It counts what this page holds under the filters that are on; it is not the whole network of the brand.
+- **People round a point.** About how many people live within a distance of a point comes from CityMETER · Resident: the registered people of November 2026, shared over the buildings that should be homes, in squares of about 180 m. It is an estimate, rounded to two figures. It says nothing about who passes by, who buys, or tenants and workers registered elsewhere.
+- **Kept places.** A place kept with «เก็บ» stays in the reader's own browser. Nothing is sent anywhere.

@@ -162,7 +162,7 @@ function areaRanking(list, classify, unit, {title = 'พื้นที่ที
 /* ---------- Overview ---------- */
 
 /** focusMode: 'auto' (default top areas) · 'explicit' (user-chosen) · 'none' (every area). */
-export function renderOverview({insight, summary, overview, focusMode = 'auto', classOf, provinces = [], scope = null, province = '', ctx = {}}) {
+export function renderOverview({stands = '', insight, summary, overview, focusMode = 'auto', classOf, provinces = [], scope = null, province = '', ctx = {}}) {
   const unit = ctx.unit;
   const count = insight.areas.length;
   const w = words(insight.areas);
@@ -201,6 +201,7 @@ export function renderOverview({insight, summary, overview, focusMode = 'auto', 
         ${outside}${rule}<div class="aha-actions">${toggle}<button type="button" data-action="open-charts" class="btn quiet">เปรียบเทียบพื้นที่</button></div></section>`;
     }
   }
+  if (stands) aha = stands;      // one brand or one company: where its places are (js/shell/subject.js)
   const narrowed = focusMode !== 'none' && count > 0 && summary.count !== insight.totalRows;
   const scopeDensity = scope?.km2 ? insight.totalRows / scope.km2 : null;
   const metrics = `<section class="metrics" aria-label="${narrowed ? 'ตัวเลขของพื้นที่ที่โฟกัส' : 'ตัวเลขรวมของข้อมูลที่เลือก'}">
